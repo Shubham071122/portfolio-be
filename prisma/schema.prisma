@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum SkillCategory {
+  LANGUAGE
+  FRONTEND
+  BACKEND
+  FULLSTACK
+  MOBILE
+  DATABASE
+  DEVOPS
+  CLOUD
+  TESTING
+  DESIGN
+  AI_ML
+  CMS
+  SECURITY
+  TOOL
+  OTHER
+}
+
+enum ProjectStatus {
+  LIVE
+  WIP
+  ARCHIVED
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      UserRole @default(EDITOR)
+  blogs     Blog[]
+  media     Media[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id               String                @id @default(uuid())
+  name             String                @unique
+  category         SkillCategory
+  isFeatured       Boolean               @default(false)
+  projects         ProjectSkill[]
+  workExperiences WorkExperienceSkill[]
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+}
+
+model Project {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  thumbnail   String?
+  liveUrl     String?
+  gitUrl      String?
+  beGithubUrl String?
+  feGithubUrl String?
+  startDate   DateTime?
+  endDate     DateTime?
+  status      ProjectStatus  @default(WIP)
+  skills      ProjectSkill[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model ProjectSkill {
+  projectId String
+  skillId   String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+}
+
+model WorkExperience {
+  id          String                @id @default(uuid())
+  company     String
+  position    String
+  startDate   DateTime
+  endDate     DateTime?
+  description  String
+  location     String?
+  isCurrent    Boolean               @default(false)
+  linkedinUrl  String?
+  websiteUrl   String?
+  thumbnailUrl String?
+  skills       WorkExperienceSkill[]
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+}
+
+model WorkExperienceSkill {
+  workExperienceId String
+  skillId          String
+  workExperience   WorkExperience @relation(fields: [workExperienceId], references: [id], onDelete: Cascade)
+  skill            Skill          @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([workExperienceId, skillId])
+}
+
+model Blog {
+  id          String     @id @default(uuid())
+  title       String
+  slug        String     @unique
+  description String
+  content     String     @db.Text
+  status      BlogStatus @default(DRAFT)
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Thought {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Hero {
+  id        String   @id @default(uuid())
+  title     String
+  subtitle  String
+  bgImage   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model About {
+  id        String   @id @default(uuid())
+  content   String
+  bioPhoto  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id          String   @id @default(uuid())
+  logo        String?
+  footerText  String?
+  socialLinks Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Media {
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  type      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
