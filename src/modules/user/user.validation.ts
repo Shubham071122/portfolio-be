@@ -14,3 +14,12 @@ export const registerSchema = z.object({
     role: z.enum(["ADMIN", "EDITOR"]).optional(),
   }),
 });
+
+export const contactFormSchema = z.object({
+  body: z.object({
+    fullName: z.string().min(2),
+    email: z.string().email(),
+    subject: z.string().min(2),
+    message: z.string().min(5),
+  }),
+});

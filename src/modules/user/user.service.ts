@@ -4,6 +4,7 @@ import prisma from "../../config/prisma";
 import { AppError } from "../../common/utils/app-error";
 import { AuthResponse } from "./user.types";
 import { HttpStatus } from "../../common/enums/http-status.enum";
+import { sendContactEmail } from "../../common/utils/mail";
 
 export class UserService {
   static async login(email: string, password: string): Promise<AuthResponse> {
@@ -47,5 +48,14 @@ export class UserService {
         createdAt: true,
       },
     });
+  }
+
+  static async contact(data: {
+    fullName: string;
+    email: string;
+    subject: string;
+    message: string;
+  }) {
+    return await sendContactEmail(data);
   }
 }

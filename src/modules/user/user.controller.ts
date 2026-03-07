@@ -15,4 +15,9 @@ export class UserController {
     const user = await UserService.register(req.body);
     sendResponse(res, HttpStatus.CREATED, "User registered successfully", user);
   });
+
+  static contact = asyncHandler(async (req: Request, res: Response) => {
+    await UserService.contact(req.body);
+    sendResponse(res, HttpStatus.OK, "Message sent successfully");
+  });
 }
