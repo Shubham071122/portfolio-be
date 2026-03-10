@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import SMTPTransport from "nodemailer/lib/smtp-transport";
 import logger from "../logger";
 
 interface MailOptions {
@@ -19,7 +20,8 @@ export const sendContactEmail = async (options: MailOptions) => {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
-  });
+    family: 4,
+  } as SMTPTransport.Options);
 
   const mailOptions = {
     from: `"${fullName}" <${process.env.SMTP_USER}>`,
