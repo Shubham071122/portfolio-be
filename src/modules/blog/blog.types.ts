@@ -1,10 +1,12 @@
-import { BlogStatus } from "../../common/enums/blog-status.enum";
+import { BlogStatus } from "@prisma/client";
 
 export interface CreateBlogDto {
   title: string;
   slug: string;
   description: string;
+  thumbnail?: string;
   content: string;
+  hashtags?: string[];
   status?: BlogStatus;
   userId: string;
 }

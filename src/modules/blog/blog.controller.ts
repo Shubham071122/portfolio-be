@@ -37,12 +37,31 @@ export class BlogController {
   });
 
   static updateBlog = asyncHandler(async (req: Request, res: Response) => {
-    const blog = await BlogService.updateBlog(req.params.id as string, req.body);
+    const blog = await BlogService.updateBlog(
+      req.params.id as string,
+      req.body,
+    );
     sendResponse(res, HttpStatus.OK, "Blog updated successfully", blog);
   });
 
   static deleteBlog = asyncHandler(async (req: Request, res: Response) => {
     await BlogService.deleteBlog(req.params.id as string);
     sendResponse(res, HttpStatus.OK, "Blog deleted successfully", null);
+  });
+
+  static archiveBlog = asyncHandler(async (req: Request, res: Response) => {
+    const blog = await BlogService.archiveBlog(req.params.id as string);
+    sendResponse(res, HttpStatus.OK, "Blog archived successfully", blog);
+  });
+
+  static getBlogById = asyncHandler(async (req: Request, res: Response) => {
+    const blog = await BlogService.getBlogById(req.params.id as string);
+    sendResponse(res, HttpStatus.OK, "Blog retrieved successfully", blog);
+  });
+
+  static searchBlogs = asyncHandler(async (req: Request, res: Response) => {
+    const { q, tag } = req.query;
+    const blogs = await BlogService.searchBlogs(q as string, tag as string);
+    sendResponse(res, HttpStatus.OK, "Blogs retrieved successfully", blogs);
   });
 }

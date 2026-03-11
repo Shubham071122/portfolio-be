@@ -1,6 +1,6 @@
 import prisma from "../../config/prisma";
 import { CreateBlogDto, UpdateBlogDto } from "./blog.types";
-import { BlogStatus } from "../../common/enums/blog-status.enum";
+import { BlogStatus } from "@prisma/client";
 import { AppError } from "../../common/utils/app-error";
 import { HttpStatus } from "../../common/enums/http-status.enum";
 
@@ -34,12 +34,18 @@ export class BlogService {
   static async getPublishedBlogs() {
     return await prisma.blog.findMany({
       where: { status: BlogStatus.PUBLISHED },
-      include: {
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        description: true,
+        thumbnail: true,
+        hashtags: true,
+        createdAt: true,
         user: {
           select: {
             id: true,
             email: true,
-            role: true,
           },
         },
       },
@@ -109,5 +115,77 @@ export class BlogService {
       where: { id },
     });
     return null;
+  }
+
+  static async getBlogById(id: string) {
+    const blog = await prisma.blog.findUnique({
+      where: { id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
+
+    if (!blog) {
+      throw new AppError(HttpStatus.NOT_FOUND, "Blog not found");
+    }
+
+    return blog;
+  }
+
+  static async archiveBlog(id: string) {
+    const blog = await prisma.blog.findUnique({ where: { id } });
+    if (!blog) {
+      throw new AppError(HttpStatus.NOT_FOUND, "Blog not found");
+    }
+
+    return await prisma.blog.update({
+      where: { id },
+      data: { status: BlogStatus.ARCHIVED },
+    });
+  }
+
+  static async searchBlogs(q?: string, tag?: string) {
+    const where: any = {
+      status: BlogStatus.PUBLISHED,
+    };
+
+    if (q) {
+      where.OR = [
+        { title: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+      ];
+    }
+
+    if (tag) {
+      where.hashtags = {
+        has: tag,
+      };
+    }
+
+    return await prisma.blog.findMany({
+      where,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        description: true,
+        thumbnail: true,
+        hashtags: true,
+        createdAt: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
   }
 }

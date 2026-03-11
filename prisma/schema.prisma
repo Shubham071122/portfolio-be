@@ -40,6 +40,7 @@ enum ProjectStatus {
 enum BlogStatus {
   DRAFT
   PUBLISHED
+  ARCHIVED
 }
 
 model User {
@@ -121,7 +122,9 @@ model Blog {
   title       String
   slug        String     @unique
   description String
+  thumbnail   String?
   content     String     @db.Text
+  hashtags    String[]   @default([])
   status      BlogStatus @default(DRAFT)
   userId      String
   user        User       @relation(fields: [userId], references: [id])
