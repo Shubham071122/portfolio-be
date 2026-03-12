@@ -10,7 +10,19 @@ export const validate = (schema: any) => {
         params: req.params,
       });
 
-      Object.assign(req, result);
+      if (result.body) req.body = result.body;
+
+      if (result.query) {
+        const q = req.query as any;
+        Object.keys(q).forEach((key) => delete q[key]);
+        Object.assign(q, result.query);
+      }
+
+      if (result.params) {
+        const p = req.params as any;
+        Object.keys(p).forEach((key) => delete p[key]);
+        Object.assign(p, result.params);
+      }
 
       return next();
     } catch (error) {
